@@ -108,7 +108,7 @@ window.startMootArena = async function(){
   function rankOf(p){ var r = 0; RANKS.forEach(function(x, i){ if(p >= x[0]) r = i; }); return r; }
   var prof = {points:0, awarded:[]};
   var profRef = db.doc('data/users/' + uid + '/profile');
-  try{ var ps = await profRef.get(); if(ps.exists) prof = Object.assign({points:0, awarded:[]}, ps.data()); }catch(_){}
+  var ps = await profRef.get(); if(ps.exists) prof = Object.assign({points:0, awarded:[]}, ps.data());
 
   var COUNTRIES = ['Nigeria','Ghana','Kenya','South Africa','Uganda','Tanzania','Zambia','Zimbabwe','Cameroon','Egypt','United Kingdom (England and Wales)','Scotland','Ireland','United States','Canada','Australia','New Zealand','India','Pakistan','Bangladesh','Philippines','Singapore','Malaysia','United Arab Emirates','Jamaica','Trinidad and Tobago','Brazil','Germany','France','Italy','Spain','Netherlands','Jordan','Turkey'];
   var TYPES = ['Criminal: theft or burglary','Criminal: murder trial','Home invasion','Divorce','Child custody and co-parenting','Financial dispute or contract','Property and tenancy','Employment dispute','Personal injury and negligence','Fraud and cybercrime','Inheritance and wills','Consumer rights and small claims'];
@@ -554,7 +554,7 @@ window.startMootArena = async function(){
   }
 
   /* ---------------- ROLES ---------------- */
-  async function saveProf(){ try{ await profRef.set(prof); }catch(_){} }
+  async function saveProf(){ try{ await profRef.set(prof); }catch(e){ try{ alert('Could not save your profile: ' + ((e && e.message) || e)); }catch(_){} } }
   function fld(parent, label, val, ph, type){
     var id = 'f' + Math.random().toString(36).slice(2, 8);
     h('label', null, label, parent).htmlFor = id;
@@ -1415,44 +1415,78 @@ window.startMootArena = async function(){
     };
   }
 
-  window.mootSignOut = async function(){ try{ await sb.auth.signOut(); }catch(_){} location.reload(); };
+  window.mootSignOut = async function(){
+    try{ await sb.auth.signOut({scope:'local'}); }catch(_){}
+    try{ localStorage.removeItem('ma_in'); }catch(_){}
+    location.reload();
+  };
 
   /* ---------- sign in screens ---------- */
+  function validEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v); }
+  function friendly(e){
+    var m = (e && e.message) || '';
+    if(/invalid login/i.test(m)) return 'That email and password do not match. Check them, or tap Forgot password.';
+    if(/not confirmed/i.test(m)) return 'Please confirm your email first. Tap the link we sent you, or tap Resend below.';
+    if(/rate limit|seconds|too many/i.test(m)) return 'Too many tries. Please wait a minute and try again.';
+    if(/network|fetch|failed to/i.test(m)) return 'No internet connection. Check it and try again.';
+    return m || 'Something went wrong. Try again.';
+  }
   function showAuth(mode, note){
     brandBar();
     var c = h('div', 'card', null, app);
     h('h2', null, mode === 'signup' ? 'Create your account' : 'Log in', c);
     var em = field(c, 'Email', 'email', 'email');
     var pw = field(c, 'Password', 'password', mode === 'signup' ? 'new-password' : 'current-password');
-    var msg = h('p', 'err', note || '', c); msg.setAttribute('role', 'status');
-    var go = h('button', null, mode === 'signup' ? 'Sign up' : 'Log in', c);
+    var sl = h('label', null, null, c);
+    var sc = h('input', null, null, sl); sc.type = 'checkbox'; sc.style.width = 'auto'; sc.style.marginRight = '8px';
+    sl.appendChild(document.createTextNode('Show password'));
+    sc.addEventListener('change', function(){ pw.type = sc.checked ? 'text' : 'password'; });
+    var msg = h('p', note ? 'muted' : 'err', note || '', c); msg.setAttribute('role', 'status');
+    var extra = h('div', null, null, c);
+    var go = h('button', null, mode === 'signup' ? 'Sign up' : 'Log in', c); go.style.marginTop = '6px';
     go.addEventListener('click', async function(){
       var email = em.value.trim(), pass = pw.value;
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg.textContent = 'Enter a valid email address.'; return; }
-      if(pass.length < 8){ msg.textContent = 'Use a password of at least 8 characters.'; return; }
-      go.disabled = true; msg.textContent = '';
+      extra.textContent = '';
+      if(!validEmail(email)){ msg.className = 'err'; msg.textContent = 'Enter a valid email address.'; return; }
+      if(pass.length < 8){ msg.className = 'err'; msg.textContent = 'Use a password of at least 8 characters.'; return; }
+      var label = go.textContent;
+      go.disabled = true; go.textContent = 'Please wait…'; msg.textContent = '';
       try{
         if(mode === 'signup'){
           var r = await sb.auth.signUp({email:email, password:pass, options:{emailRedirectTo:HOME_URL}});
           if(r.error) throw r.error;
-          if(!r.data.session){ msg.className = 'muted'; msg.textContent = 'Check your email and tap the confirmation link, then log in.'; }
+          if(r.data.session){ begin(r.data.session); return; }
+          msg.className = 'muted';
+          msg.textContent = 'Almost done. We sent a confirmation link to your email. Tap it, then come back and log in. Check spam if you do not see it. If this email already has an account, just log in.';
         } else {
           var l = await sb.auth.signInWithPassword({email:email, password:pass});
           if(l.error) throw l.error;
+          begin(l.data.session); return;
         }
-      }catch(e){ msg.className = 'err'; msg.textContent = (e && e.message) || 'Something went wrong. Try again.'; }
-      go.disabled = false;
+      }catch(e){
+        msg.className = 'err'; msg.textContent = friendly(e);
+        if(/not confirmed/i.test((e && e.message) || '')){
+          h('button', 'alt', 'Resend confirmation email', extra).addEventListener('click', async function(){
+            var rs = await sb.auth.resend({type:'signup', email:email, options:{emailRedirectTo:HOME_URL}});
+            msg.className = rs.error ? 'err' : 'muted';
+            msg.textContent = rs.error ? friendly(rs.error) : 'Sent. Check your email, including spam.';
+          });
+        }
+      }
+      go.disabled = false; go.textContent = label;
     });
-    var gb = h('button', 'alt', 'Continue with Google', c); gb.style.marginTop = '10px';
-    gb.addEventListener('click', function(){ sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:HOME_URL}}); });
+    if(CFG.GOOGLE_ENABLED){
+      var gb = h('button', 'alt', 'Continue with Google', c); gb.style.marginTop = '10px';
+      gb.addEventListener('click', function(){ sb.auth.signInWithOAuth({provider:'google', options:{redirectTo:HOME_URL}}); });
+    }
     var row = h('div', 'row', null, c); row.style.marginTop = '12px';
     h('button', 'alt', mode === 'signup' ? 'I already have an account' : 'Create an account', row).addEventListener('click', function(){ showAuth(mode === 'signup' ? 'login' : 'signup'); });
     if(mode !== 'signup'){
       h('button', 'alt', 'Forgot password', row).addEventListener('click', async function(){
-        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim())){ msg.className = 'err'; msg.textContent = 'Type your email above first.'; return; }
-        var r = await sb.auth.resetPasswordForEmail(em.value.trim(), {redirectTo:HOME_URL});
-        msg.className = r.error ? 'err' : 'muted';
-        msg.textContent = r.error ? r.error.message : 'If that email has an account, a reset link is on its way.';
+        if(!validEmail(em.value.trim())){ msg.className = 'err'; msg.textContent = 'Type your email above first.'; return; }
+        var rr = await sb.auth.resetPasswordForEmail(em.value.trim(), {redirectTo:HOME_URL});
+        msg.className = rr.error ? 'err' : 'muted';
+        msg.textContent = rr.error ? friendly(rr.error) : 'If that email has an account, a link to set a new password is on its way. Check spam too.';
       });
     }
     h('p', 'foot', 'Built by SOCRATES SAMSON', app);
@@ -1472,18 +1506,30 @@ window.startMootArena = async function(){
   }
 
   var started = false;
+  function showProblem(e){
+    brandBar();
+    var c = h('div', 'card', null, app);
+    h('h2', null, 'We could not open your account', c);
+    h('p', 'muted', (e && e.message) || 'Something went wrong while loading.', c);
+    var r = h('div', 'row', null, c);
+    h('button', null, 'Try again', r).addEventListener('click', function(){ location.reload(); });
+    h('button', 'alt', 'Log out', r).addEventListener('click', function(){ window.mootSignOut(); });
+  }
   async function begin(session){
     if(started) return;
     started = true;
     uidNow = session.user.id;
     window.__moot = {db:db, user:{id:async function(){ return uidNow; }}, dictation:makeDictation()};
     app.textContent = '';
-    await window.startMootArena();
+    try{ await window.startMootArena(); }
+    catch(e){ started = false; showProblem(e); }
   }
+  // Run later, outside the sign-in event itself, so the database calls never wait on it.
   sb.auth.onAuthStateChange(function(ev, session){
-    if(ev === 'PASSWORD_RECOVERY'){ started = true; showNewPassword(); return; }
-    if(session && !started) begin(session);
-    if(ev === 'SIGNED_OUT' && !started) showAuth('login');
+    setTimeout(function(){
+      if(ev === 'PASSWORD_RECOVERY'){ started = true; showNewPassword(); return; }
+      if(session && !started) begin(session);
+    }, 0);
   });
   var cur = await sb.auth.getSession();
   if(cur.data.session) begin(cur.data.session);
