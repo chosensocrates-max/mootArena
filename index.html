@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MootArena</title>
+<title>BenchPlaybook</title>
 <meta name="theme-color" content="#1d3a6e">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
 <style>
@@ -66,7 +66,7 @@ a{color:var(--accent)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
-window.startMootArena = async function(){
+window.startBenchPlaybook = async function(){
   var $ = function(i){ return document.getElementById(i); };
   function h(tag, cls, txt, parent){
     var e = document.createElement(tag);
@@ -79,7 +79,7 @@ window.startMootArena = async function(){
   var app = $('app');
   var db = await use('db'), user = await use('user'), dict = await use('dictation');
 
-  var LOGO = '<svg width="54" height="54" viewBox="0 0 64 64" role="img" aria-label="MootArena logo"><circle cx="32" cy="32" r="31" fill="#1d3a6e" stroke="#8fb2ff" stroke-width="2"/><circle cx="32" cy="32" r="26" fill="none" stroke="#8fb2ff" stroke-width="1" stroke-dasharray="2 3"/><g stroke="#dbe7ff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M32 14v32M22 48h20M14 20h36"/><path d="M18 20l-5 11h10zM46 20l-5 11h10z"/></g></svg>';
+  var LOGO = '<svg width="54" height="54" viewBox="0 0 64 64" role="img" aria-label="BenchPlaybook logo"><circle cx="32" cy="32" r="31" fill="#1d3a6e" stroke="#8fb2ff" stroke-width="2"/><circle cx="32" cy="32" r="26" fill="none" stroke="#8fb2ff" stroke-width="1" stroke-dasharray="2 3"/><g stroke="#dbe7ff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M32 14v32M22 48h20M14 20h36"/><path d="M18 20l-5 11h10zM46 20l-5 11h10z"/></g></svg>';
   var nav = [], fwd = [], sess = false;
   function brand(){
     if(db && user && signedIn()){
@@ -91,14 +91,14 @@ window.startMootArena = async function(){
     var b = h('div', 'brand', null, app);
     b.innerHTML = LOGO;
     var t = h('div', null, null, b);
-    h('h1', null, 'MootArena', t);
+    h('h1', null, 'BenchPlaybook', t);
     h('p', null, 'Where every case gets its day in court.', t);
   }
   function credit(){ h('p', 'foot', 'Built by SOCRATES SAMSON', app); }
 
   if(!db || !user){
     brand();
-    h('div', 'card', 'Could not connect to MootArena. Check your internet connection and reload the page.', app);
+    h('div', 'card', 'Could not connect to BenchPlaybook. Check your internet connection and reload the page.', app);
     credit();
     return;
   }
@@ -333,7 +333,7 @@ window.startMootArena = async function(){
   var CONTACT = 'mootarena@gmail.com', LAW = 'the United Kingdom';
   var DOCS = {
     terms:{title:'Terms of Use', sections:[
-      ['About MootArena', 'MootArena is a practice and entertainment app where law students and lawyers act out mock trials, with other users playing judges and witnesses, and where clients can ask lawyers to contact them. It is built and run by SOCRATES SAMSON (“we”, “us”).'],
+      ['About BenchPlaybook', 'BenchPlaybook is a practice and entertainment app where law students and lawyers act out mock trials, with other users playing judges and witnesses, and where clients can ask lawyers to contact them. It is built and run by SOCRATES SAMSON (“we”, “us”).'],
       ['Not legal advice', 'Rulings, verdicts and scores are given by other users acting as judges. They are simulations, not decisions of any court, and not legal advice. A judge can be wrong about the law. Do not rely on them for real decisions. Speak to a qualified lawyer.'],
       ['No lawyer-client relationship', 'The directory only helps clients and lawyers find each other. Sending or accepting a request does not create a lawyer-client relationship. That begins only when a lawyer agrees to act for you outside this app. Lawyer profiles are written by the lawyers themselves and are marked unverified unless we say otherwise. Check any lawyer’s credentials with the relevant bar association.'],
       ['Your account', 'You must be at least 18. Give accurate information. Lawyers must give their true bar number and details, and must not claim to be a lawyer if they are not. Keep your own account secure.'],
@@ -341,23 +341,23 @@ window.startMootArena = async function(){
       ['Acceptable use', 'Do not harass or threaten anyone, post hateful or illegal content, impersonate others, spam, copy other users’ contact details, misuse the AI, or try to break or overload the app.'],
       ['Your content', 'You keep ownership of what you write. You allow us to store it and show it inside the app as its features require, for example to your opponent, to spectators with a trial code, to chat room members and to clients.'],
       ['Chat and reports', 'You can report or block other users. We may remove content or suspend accounts that break these terms.'],
-      ['Availability', 'MootArena is provided as it is. It may change, have errors or stop working. We do not promise it will always be available or error-free.'],
+      ['Availability', 'BenchPlaybook is provided as it is. It may change, have errors or stop working. We do not promise it will always be available or error-free.'],
       ['Our responsibility', 'As far as the law allows, we are not responsible for losses that come from relying on simulations, from contact with other users, or from content other users post. Nothing here limits any responsibility the law does not allow us to limit.'],
-      ['Ending your use', 'You may stop using MootArena at any time. We may suspend or close accounts that break these terms.'],
+      ['Ending your use', 'You may stop using BenchPlaybook at any time. We may suspend or close accounts that break these terms.'],
       ['Changes, law and contact', 'We may update these terms and will show the new version in the app. These terms are governed by the law of ' + LAW + '. Questions: ' + CONTACT + '.']
     ]},
     privacy:{title:'Privacy Policy', sections:[
-      ['Who we are', 'MootArena is run by SOCRATES SAMSON. Contact: ' + CONTACT + '.'],
+      ['Who we are', 'BenchPlaybook is run by SOCRATES SAMSON. Contact: ' + CONTACT + '.'],
       ['What we collect', 'Your name, role and an internal account ID. For lawyers: bar number, age, years in practice, countries, practice areas, email and phone. For clients: the name, country, case type and message in a request. Trial arguments, objections, rulings and votes. Chat messages and reports. Your points, rank and past trials. A record that you accepted these documents.'],
       ['Why we use it', 'To run the app, show your profile, let clients and lawyers connect, keep ranks and the leaderboard, and keep the community safe.'],
       ['Who can see what', 'A lawyer’s name, bar number, age, years in practice, countries and practice areas are visible to clients. A lawyer’s email and phone are shown to a client only after the lawyer accepts that client’s request. The database enforces this: a request can be read only by the client who sent it and the lawyer it is sent to. Trial content is visible to everyone in the trial and to anyone with the trial code. Trials marked public also appear in the Live trials list, where any signed-in user can watch them. Chat messages are visible to members of that room. The leaderboard shows your name, rank and points.'],
-      ['No AI processing', 'MootArena does not send what you write to an AI service. Trials are argued and judged by people. If you use the microphone button, your device or browser’s speech-to-text service may process your voice to turn it into text.'],
+      ['No AI processing', 'BenchPlaybook does not send what you write to an AI service. Trials are argued and judged by people. If you use the microphone button, your device or browser’s speech-to-text service may process your voice to turn it into text.'],
       ['Sharing', 'We do not sell your data. We use service providers for hosting, storage and AI. We may share information if the law requires it.'],
       ['Security', 'We take reasonable steps to protect your data, but no system is perfectly secure. Do not share sensitive details such as ID numbers, bank details or medical information.'],
       ['Keeping and deleting', 'We keep your data while your account is active. If you change role as a lawyer, your directory listing is removed. To ask for your data to be deleted, contact us. Copies that other users already saw, such as chat messages or trial records, may remain.'],
       ['Your rights', 'Depending on where you live, you may have rights to see, correct, delete or object to the use of your data. Contact us to use them.'],
-      ['Children', 'MootArena is for people aged 18 and over.'],
-      ['Other countries', 'People use MootArena in many countries, and data may be processed in countries other than yours.'],
+      ['Children', 'BenchPlaybook is for people aged 18 and over.'],
+      ['Other countries', 'People use BenchPlaybook in many countries, and data may be processed in countries other than yours.'],
       ['Changes', 'We may update this policy and will show the new version in the app. Version ' + DOC_VERSION + '.']
     ]}
   };
@@ -513,7 +513,7 @@ window.startMootArena = async function(){
       if(!prof.registered){ msg.textContent = 'No account found yet. Please sign up first.'; return; }
       setIn(true); nav = []; fwd = []; home();
     });
-    h('div', 'note', 'You are signed in. Create your MootArena profile to continue.', app);
+    h('div', 'note', 'You are signed in. Create your BenchPlaybook profile to continue.', app);
     legalRow();
     credit();
   }
@@ -538,7 +538,7 @@ window.startMootArena = async function(){
     ['terms', 'privacy'].forEach(function(k){ var d = h('details', null, null, c); h('summary', null, 'Read the ' + DOCS[k].title, d); renderDoc(d, k); });
     var lab = h('label', null, null, c);
     var cb = h('input', null, null, lab); cb.type = 'checkbox'; cb.style.width = 'auto'; cb.style.marginRight = '8px';
-    lab.appendChild(document.createTextNode('I am 18 or over, I agree to the Terms of Use and Privacy Policy, and I understand MootArena is for practice and is not legal advice.'));
+    lab.appendChild(document.createTextNode('I am 18 or over, I agree to the Terms of Use and Privacy Policy, and I understand BenchPlaybook is for practice and is not legal advice.'));
     var err = h('p', 'err', '', c);
     var go = h('button', null, 'Create account', c);
     go.addEventListener('click', async function(){
@@ -572,7 +572,7 @@ window.startMootArena = async function(){
     h('button', 'alt', 'Log out', r).addEventListener('click', function(){ window.mootSignOut(); });
   }
   function roleFoot(){
-    h('p', 'foot', 'You are using MootArena as a ' + (prof.role || 'member') + '.', app);
+    h('p', 'foot', 'You are using BenchPlaybook as a ' + (prof.role || 'member') + '.', app);
     legalRow();
   }
   function roleSelect(){
@@ -586,7 +586,7 @@ window.startMootArena = async function(){
       h('p', 'muted', r[2], c);
       b.addEventListener('click', async function(){ prof.role = r[0]; await saveProf(); home(); });
     });
-    h('div', 'note', 'Roles are chosen by you. Lawyers are shown as unverified until MootArena checks their bar number.', app);
+    h('div', 'note', 'Roles are chosen by you. Lawyers are shown as unverified until BenchPlaybook checks their bar number.', app);
     credit();
   }
   function lawyerForm(editing){
@@ -689,7 +689,7 @@ window.startMootArena = async function(){
       ls.forEach(function(l){
         var cd = h('div', 'card', null, res); cd.style.marginBottom = '10px';
         h('h2', null, l.name, cd);
-        h('p', 'muted', (vset[l.uid] ? 'Verified by MootArena. ' : 'Self-declared, not verified. ') + 'Bar number ' + l.bar + ', age ' + l.age + ', ' + l.years + ' years in practice.', cd);
+        h('p', 'muted', (vset[l.uid] ? 'Verified by BenchPlaybook. ' : 'Self-declared, not verified. ') + 'Bar number ' + l.bar + ', age ' + l.age + ', ' + l.years + ' years in practice.', cd);
         h('p', null, 'Practises in: ' + (l.countries || []).join(', ') + (l.areas && l.areas.length ? '. Areas: ' + l.areas.join(', ') : ''), cd);
         h('button', null, 'Request contact', cd).addEventListener('click', function(){ requestForm(l); });
       });
@@ -1267,12 +1267,12 @@ window.startMootArena = async function(){
     if(parent) parent.appendChild(e);
     return e;
   }
-  var LOGO = '<svg width="54" height="54" viewBox="0 0 64 64" role="img" aria-label="MootArena logo"><circle cx="32" cy="32" r="31" fill="#1d3a6e" stroke="#8fb2ff" stroke-width="2"/><circle cx="32" cy="32" r="26" fill="none" stroke="#8fb2ff" stroke-width="1" stroke-dasharray="2 3"/><g stroke="#dbe7ff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M32 14v32M22 48h20M14 20h36"/><path d="M18 20l-5 11h10zM46 20l-5 11h10z"/></g></svg>';
+  var LOGO = '<svg width="54" height="54" viewBox="0 0 64 64" role="img" aria-label="BenchPlaybook logo"><circle cx="32" cy="32" r="31" fill="#1d3a6e" stroke="#8fb2ff" stroke-width="2"/><circle cx="32" cy="32" r="26" fill="none" stroke="#8fb2ff" stroke-width="1" stroke-dasharray="2 3"/><g stroke="#dbe7ff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M32 14v32M22 48h20M14 20h36"/><path d="M18 20l-5 11h10zM46 20l-5 11h10z"/></g></svg>';
   function brandBar(){
     app.textContent = '';
     var b = h('div', 'brand', null, app); b.innerHTML = LOGO;
     var t = h('div', null, null, b);
-    h('h1', null, 'MootArena', t);
+    h('h1', null, 'BenchPlaybook', t);
     h('p', null, 'Where every case gets its day in court.', t);
   }
   function field(parent, label, type, auto){
@@ -1521,7 +1521,7 @@ window.startMootArena = async function(){
     uidNow = session.user.id;
     window.__moot = {db:db, user:{id:async function(){ return uidNow; }}, dictation:makeDictation()};
     app.textContent = '';
-    try{ await window.startMootArena(); }
+    try{ await window.startBenchPlaybook(); }
     catch(e){ started = false; showProblem(e); }
   }
   // Run later, outside the sign-in event itself, so the database calls never wait on it.
